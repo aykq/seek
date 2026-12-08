@@ -1,4 +1,5 @@
 <div align="center">
+  <img src="art/icon.png" alt="Seek" width="120">
 
   # Seek
 
