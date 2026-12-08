@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        app:title="@string/settings_category_calls">
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:key="direct_call"
+            app:summaryOff="@string/settings_direct_call_off"
+            app:summaryOn="@string/settings_direct_call_on"
+            app:title="@string/settings_direct_call" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        app:title="@string/settings_category_speed">
+        <SwitchPreferenceCompat
+            app:iconSpaceReserved="false"
+            app:key="keep_alive"
+            app:persistent="false"
+            app:summary="@string/settings_keep_alive_summary"
+            app:title="@string/menu_keep_alive" />
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="hide_notification"
+            app:title="@string/settings_hide_notification" />
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="battery"
+            app:title="@string/settings_battery" />
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="aggressive_rom"
+            app:summary="@string/settings_aggressive_rom_summary"
+            app:title="@string/settings_aggressive_rom" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        app:title="@string/settings_category_ranking">
+        <Preference
+            app:iconSpaceReserved="false"
+            app:key="usage_access"
+            app:title="@string/menu_usage_access" />
+    </PreferenceCategory>
+
+</PreferenceScreen>

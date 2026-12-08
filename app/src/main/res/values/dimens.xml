@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="search_bar_height">48dp</dimen>
+    <dimen name="search_bar_margin_horizontal">20dp</dimen>
+    <dimen name="search_bar_margin_top">8dp</dimen>
+    <dimen name="section_header_height">34dp</dimen>
+    <dimen name="section_inset">24dp</dimen>
+    <dimen name="separator_vertical_padding">8dp</dimen>
+    <dimen name="contact_row_height">60dp</dimen>
+    <dimen name="app_strip_height">92dp</dimen>
+    <dimen name="app_strip_slot_width">88dp</dimen>
+    <dimen name="app_icon_size">56dp</dimen>
+    <dimen name="app_row_height">48dp</dimen>
+    <dimen name="app_grid_slot_height">92dp</dimen>
+    <dimen name="app_grid_slot_top_padding">4dp</dimen>
+    <dimen name="compute_row_height">64dp</dimen>
+    <dimen name="compute_icon_size">48dp</dimen>
+    <dimen name="squircle_radius">12dp</dimen>
+    <dimen name="avatar_size">48dp</dimen>
+    <dimen name="touch_target_size">44dp</dimen>
+    <dimen name="contact_action_size">40dp</dimen>
+    <dimen name="contact_actions_gap">8dp</dimen>
+    <dimen name="content_block_max_width">480dp</dimen>
+    <dimen name="row_horizontal_padding">16dp</dimen>
+    <dimen name="row_menu_corner">24dp</dimen>
+    <dimen name="row_menu_icon">38dp</dimen>
+    <dimen name="row_menu_divider">1dp</dimen>
+    <dimen name="row_menu_divider_margin">8dp</dimen>
+    <dimen name="row_menu_screen_margin">20dp</dimen>
+    <dimen name="row_menu_anchor_overlap">4dp</dimen>
+</resources>

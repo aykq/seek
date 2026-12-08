@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/section_header_height"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingStart="@dimen/section_inset"
+    android:paddingEnd="@dimen/row_horizontal_padding"
+    android:paddingBottom="2dp">
+
+    <TextView
+        android:id="@+id/sectionTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:textSize="12sp"
+        android:fontFamily="@font/qs_sans_medium"
+        android:letterSpacing="0.08"
+        android:textColor="@color/text_secondary"
+        tools:text="CONTACTS" />
+
+    <TextView
+        android:id="@+id/showMore"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:background="?android:attr/selectableItemBackground"
+        android:text="@string/show_more"
+        android:textSize="12sp"
+        android:fontFamily="@font/qs_sans_medium"
+        android:letterSpacing="0.04"
+        android:textColor="@color/text_secondary"
+        android:visibility="gone"
+        tools:visibility="visible" />
+
+</LinearLayout>

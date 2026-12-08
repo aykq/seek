@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/contact_row_height"
+    android:paddingVertical="4dp">
+
+    <TextView
+        android:id="@+id/avatar"
+        android:layout_width="@dimen/avatar_size"
+        android:layout_height="@dimen/avatar_size"
+        android:layout_marginStart="24dp"
+        android:background="@drawable/bg_avatar_placeholder"
+        android:gravity="center"
+        android:textColor="#FFBDBDBD"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        tools:text="A" />
+
+    <ImageView
+        android:id="@+id/avatarPhoto"
+        android:layout_width="@dimen/avatar_size"
+        android:layout_height="@dimen/avatar_size"
+        android:background="@drawable/bg_avatar_placeholder"
+        android:scaleType="centerCrop"
+        android:importantForAccessibility="no"
+        app:layout_constraintStart_toStartOf="@id/avatar"
+        app:layout_constraintTop_toTopOf="@id/avatar"
+        app:layout_constraintBottom_toBottomOf="@id/avatar"
+        app:layout_constraintEnd_toEndOf="@id/avatar" />
+
+    <ImageView
+        android:id="@+id/starBadge"
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:src="@drawable/ic_contact_star"
+        android:importantForAccessibility="no"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/avatar"
+        app:layout_constraintEnd_toEndOf="@id/avatar" />
+
+    <TextView
+        android:id="@+id/contactName"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="4dp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:fontFamily="@font/qs_sans_medium"
+        android:textColor="@color/text_primary"
+        android:textSize="16sp"
+        app:layout_constrainedWidth="true"
+        app:layout_constraintVertical_chainStyle="packed"
+        app:layout_constraintStart_toEndOf="@id/avatar"
+        app:layout_constraintEnd_toStartOf="@id/actionBar"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/contactNumber"
+        tools:text="Alex Morgan" />
+
+    <TextView
+        android:id="@+id/contactNumber"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:textColor="@color/text_secondary"
+        android:textSize="14.5sp"
+        app:layout_constrainedWidth="true"
+        app:layout_constraintStart_toStartOf="@id/contactName"
+        app:layout_constraintEnd_toEndOf="@id/contactName"
+        app:layout_constraintTop_toBottomOf="@id/contactName"
+        app:layout_constraintBottom_toBottomOf="parent"
+        tools:text="0532 123 45 67" />
+
+    <LinearLayout
+        android:id="@+id/actionBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/row_horizontal_padding"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <ImageButton
+            android:id="@+id/actionChevron"
+            android:layout_width="@dimen/contact_action_size"
+            android:layout_height="@dimen/touch_target_size"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_chevron_left"
+            android:tint="@color/text_secondary"
+            android:contentDescription="@string/more_actions" />
+
+        <!-- Width is driven by ContactViewHolder (0 when collapsed); children clip to it. -->
+        <LinearLayout
+            android:id="@+id/actionsExtra"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="end|center_vertical"
+            android:alpha="0"
+            android:visibility="gone">
+
+            <ImageButton
+                android:id="@+id/actionWhatsapp"
+                android:layout_width="@dimen/contact_action_size"
+                android:layout_height="@dimen/touch_target_size"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_whatsapp"
+                android:tint="@color/text_primary"
+                android:contentDescription="@string/action_whatsapp" />
+
+            <ImageButton
+                android:id="@+id/actionSms"
+                android:layout_width="@dimen/contact_action_size"
+                android:layout_height="@dimen/touch_target_size"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_sms"
+                android:tint="@color/text_primary"
+                android:contentDescription="@string/action_sms" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/actionCall"
+            android:layout_width="@dimen/touch_target_size"
+            android:layout_height="@dimen/touch_target_size"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_call"
+            android:tint="@color/text_primary"
+            android:contentDescription="@string/action_call" />
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

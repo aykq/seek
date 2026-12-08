@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="search_background">#F4FFFFFF</color>
+    <color name="splash_background">#FFFFFFFF</color>
+    <color name="search_bar_background">#FFEFEFF1</color>
+    <color name="divider">#1F000000</color>
+    <color name="text_primary">#FF1A1A1A</color>
+    <color name="text_secondary">#FF6B6B6B</color>
+    <color name="text_match_rest">#FF5F5F5F</color>
+    <color name="avatar_background">#FFE8E8EA</color>
+    <color name="avatar_text">#FF6B6B6B</color>
+    <color name="accent">#FFC1622D</color>
+    <color name="on_accent">#FFFFFFFF</color>
+    <color name="press_overlay">#14000000</color>
+    <color name="menu_background">#FFFFFFFF</color>
+    <color name="menu_title">#FF6B6B6B</color>
+    <color name="menu_text">#FF1A1A1A</color>
+    <color name="menu_danger">#FFC9473D</color>
+    <color name="menu_divider">#1F000000</color>
+    <color name="menu_button_background">#FFEFEFF1</color>
+    <color name="menu_icon_circle">#FFF5F5F5</color>
+</resources>

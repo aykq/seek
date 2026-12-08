@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Seek</string>
+    <string name="search_hint">Search contacts and apps</string>
+    <string name="clear_query">Clear</string>
+    <string name="section_contacts">CONTACTS</string>
+    <string name="section_apps">ALL APPS</string>
+    <string name="section_calculation">CALCULATION</string>
+    <string name="section_currency">CURRENCY</string>
+    <string name="section_conversion">CONVERSION</string>
+    <string name="show_more">Show more</string>
+    <string name="show_less">Show less</string>
+    <string name="more_actions">More actions</string>
+    <string name="no_results">No results</string>
+    <string name="menu_options">Options</string>
+    <string name="menu_usage_access">Usage access</string>
+    <string name="menu_keep_alive">Keep running for faster opening</string>
+    <string name="menu_app_info">App info</string>
+    <string name="menu_uninstall">Uninstall</string>
+    <string name="menu_open_contact">Open contact</string>
+    <string name="menu_copy_number">Copy number</string>
+    <string name="keep_alive_channel">Background</string>
+    <string name="keep_alive_notification">Ready to search</string>
+    <string name="widget_description">Search bar that opens Seek</string>
+    <string name="pin_unsupported">This launcher cannot add shortcuts</string>
+    <string name="menu_settings">Settings</string>
+    <string name="settings_category_calls">Calls</string>
+    <string name="settings_direct_call">Call directly</string>
+    <string name="settings_direct_call_on">The call button places the call (asks for permission once)</string>
+    <string name="settings_direct_call_off">The call button opens the dialer</string>
+    <string name="settings_category_speed">Opening speed</string>
+    <string name="settings_keep_alive_summary">Keeps Seek in memory with a silent notification</string>
+    <string name="settings_hide_notification">Hide the notification</string>
+    <string name="settings_hide_notification_off">Tap and turn off this category. Seek keeps running, only the notification is hidden.</string>
+    <string name="settings_hide_notification_on">Hidden: Seek keeps running without a notification</string>
+    <string name="settings_battery">Battery optimization</string>
+    <string name="settings_battery_on">Not optimized: the system will not put Seek to sleep</string>
+    <string name="settings_battery_off">Optimized: tap to exempt Seek</string>
+    <string name="settings_aggressive_rom">If Seek still opens slowly</string>
+    <string name="settings_aggressive_rom_summary">Some phones close apps even when exempt. Tap, open Battery and choose Unrestricted. On Samsung also add Seek to Never sleeping apps under Background usage limits.</string>
+    <string name="settings_category_ranking">App ranking</string>
+    <string name="settings_usage_on">Allowed: apps are ranked by how often you open them anywhere</string>
+    <string name="settings_usage_off">Not allowed: apps are ranked only by opens from Seek</string>
+    <string name="action_call">Call</string>
+    <string name="action_sms">Send message</string>
+    <string name="action_whatsapp">WhatsApp</string>
+</resources>

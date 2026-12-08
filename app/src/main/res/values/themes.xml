@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.QuickSearch" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">@font/qs_sans</item>
+    </style>
+
+    <!-- windowIsTranslucent must stay false or the starting window is lost. -->
+    <style name="Theme.QuickSearch.Search" parent="Theme.QuickSearch">
+        <item name="android:windowIsTranslucent">false</item>
+        <item name="android:windowBackground">@drawable/window_background</item>
+        <item name="android:windowShowWallpaper">true</item>
+        <item name="android:windowFullscreen">false</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+    </style>
+
+
+    <style name="Theme.QuickSearch.Settings" parent="Theme.AppCompat.DayNight">
+        <item name="android:fontFamily">@font/qs_sans</item>
+        <item name="fontFamily">@font/qs_sans</item>
+    </style>
+
+    <style name="RowMenuAnimation">
+        <item name="android:windowEnterAnimation">@anim/row_menu_enter</item>
+        <item name="android:windowExitAnimation">@anim/row_menu_exit</item>
+    </style>
+</resources>

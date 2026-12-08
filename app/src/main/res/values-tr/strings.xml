@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_hint">Kişi ve uygulama ara</string>
+    <string name="clear_query">Temizle</string>
+    <string name="section_contacts">KİŞİLER</string>
+    <string name="section_apps">UYGULAMALAR</string>
+    <string name="section_calculation">HESAP</string>
+    <string name="section_currency">DÖVİZ</string>
+    <string name="section_conversion">ÇEVİRİM</string>
+    <string name="show_more">Daha fazla</string>
+    <string name="show_less">Daha az</string>
+    <string name="more_actions">Diğer işlemler</string>
+    <string name="no_results">Sonuç yok</string>
+    <string name="menu_options">Seçenekler</string>
+    <string name="menu_usage_access">Kullanım erişimi</string>
+    <string name="menu_keep_alive">Hızlı açılış için arka planda tut</string>
+    <string name="menu_app_info">Uygulama bilgisi</string>
+    <string name="menu_uninstall">Kaldır</string>
+    <string name="menu_open_contact">Kişi kartını aç</string>
+    <string name="menu_copy_number">Numarayı kopyala</string>
+    <string name="keep_alive_channel">Arka plan</string>
+    <string name="keep_alive_notification">Aramaya hazır</string>
+    <string name="widget_description">Seek\'i açan arama çubuğu</string>
+    <string name="pin_unsupported">Bu launcher kısayol eklemeyi desteklemiyor</string>
+    <string name="menu_settings">Ayarlar</string>
+    <string name="settings_category_calls">Arama</string>
+    <string name="settings_direct_call">Doğrudan ara</string>
+    <string name="settings_direct_call_on">Arama tuşu numarayı arar (bir kez izin ister)</string>
+    <string name="settings_direct_call_off">Arama tuşu çeviriciyi açar</string>
+    <string name="settings_category_speed">Açılış hızı</string>
+    <string name="settings_keep_alive_summary">Sessiz bir bildirimle Seek’i bellekte tutar</string>
+    <string name="settings_hide_notification">Bildirimi gizle</string>
+    <string name="settings_hide_notification_off">Dokun ve bu kategoriyi kapat. Seek çalışmaya devam eder, yalnız bildirim görünmez.</string>
+    <string name="settings_hide_notification_on">Gizli: Seek bildirim göstermeden çalışıyor</string>
+    <string name="settings_battery">Pil optimizasyonu</string>
+    <string name="settings_battery_on">Optimize edilmiyor: sistem Seek’i uyutmaz</string>
+    <string name="settings_battery_off">Optimize ediliyor: muaf tutmak için dokun</string>
+    <string name="settings_aggressive_rom">Seek hâlâ yavaş açılıyorsa</string>
+    <string name="settings_aggressive_rom_summary">Bazı telefonlar muaf olsa da uygulamayı kapatır. Dokun, Pil’e gir ve Kısıtlanmamış’ı seç. Samsung’da ayrıca Arka plan kullanım sınırları altında Seek’i Asla uyumayan uygulamalar’a ekle.</string>
+    <string name="settings_category_ranking">Uygulama sıralaması</string>
+    <string name="settings_usage_on">Açık: uygulamalar her yerden açılma sıklığına göre sıralanır</string>
+    <string name="settings_usage_off">Kapalı: uygulamalar yalnız Seek’ten açılışlara göre sıralanır</string>
+    <string name="action_call">Ara</string>
+    <string name="action_sms">Mesaj gönder</string>
+    <string name="action_whatsapp">WhatsApp</string>
+</resources>

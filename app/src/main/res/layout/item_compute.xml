@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/compute_row_height"
+    android:paddingVertical="4dp"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingStart="@dimen/row_horizontal_padding"
+    android:paddingEnd="@dimen/row_horizontal_padding"
+    android:background="?android:attr/selectableItemBackground">
+
+    <ImageView
+        android:id="@+id/computeIcon"
+        android:layout_width="@dimen/compute_icon_size"
+        android:layout_height="@dimen/compute_icon_size"
+        android:layout_marginEnd="12dp"
+        android:background="@drawable/bg_compute_icon"
+        android:padding="12dp"
+        android:scaleType="fitCenter"
+        android:tint="@color/text_primary"
+        android:importantForAccessibility="no"
+        tools:src="@drawable/ic_conv_ruler" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/computeResult"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textColor="@color/text_primary"
+            android:textSize="16sp"
+            tools:text="6.2137 mi" />
+
+        <TextView
+            android:id="@+id/computeSource"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp"
+            tools:text="10 km" />
+
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/enterBadge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:text="⏎"
+        android:textColor="@color/text_secondary"
+        android:textSize="15sp" />
+
+</LinearLayout>

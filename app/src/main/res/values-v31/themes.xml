@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.QuickSearch.Search" parent="Theme.QuickSearch">
+        <item name="android:windowIsTranslucent">false</item>
+        <item name="android:windowBackground">@drawable/window_background</item>
+        <item name="android:windowShowWallpaper">true</item>
+        <item name="android:windowFullscreen">false</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowSplashScreenBackground">@color/splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon_empty</item>
+    </style>
+
+</resources>
