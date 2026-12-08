@@ -29,6 +29,6 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
-rootProject.name = "quicksearch"
+rootProject.name = "seek"
 include(":app")
 include(":benchmark")
