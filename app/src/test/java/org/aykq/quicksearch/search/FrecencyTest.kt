@@ -38,4 +38,11 @@ class FrecencyTest {
         assertEquals(30L, Frecency.score(FrecencyData(listOf(now - 7 * dayMs - 1)), now))
         assertEquals(10L, Frecency.score(FrecencyData(listOf(now - monthMs - 1)), now))
     }
+
+    @Test
+    fun `an open exactly on a bucket boundary counts as the older bucket`() {
+        val now = 1_000_000_000_000L
+        val scores = listOf(hourMs, dayMs, 7 * dayMs, monthMs).map { Frecency.score(FrecencyData(listOf(now - it)), now) }
+        assertEquals(listOf(70L, 50L, 30L, 10L), scores)
+    }
 }

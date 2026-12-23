@@ -247,4 +247,15 @@ class SectionBuilderTest {
         assertEquals(SectionBuilder.APPS_CAP_EMPTY, items.appGrid().entries.size)
         assertTrue(items.any { it is SearchItem.Header && it.showMore == Section.APPS && it.expanded })
     }
+
+    @Test
+    fun `query - apps come first when both sections match equally well`() {
+        val items = SectionBuilder.build(
+            input(
+                appRows = listOf(Scored(app("com.a"), 800)),
+                contacts = listOf(Scored(contact(1, "Ada"), 800)),
+            ),
+        )
+        assertTrue(items.indexOfFirst { it is SearchItem.AppStrip } < items.indexOfFirst { it is SearchItem.Contact })
+    }
 }
