@@ -22,7 +22,7 @@ object SearchEngine {
     private const val FRECENCY_BOOST_MAX = 200.0
 
     fun searchApps(query: String, apps: List<SearchableApp>): List<ScoredApp> {
-        val normalizedQuery = Normalizer.normalize(query)
+        val normalizedQuery = Normalizer.normalize(query.trim())
         val maxFrecency = apps.maxOfOrNull { it.frecencyScore } ?: 0L
         return apps.mapNotNull { app ->
             val matchScore = matchScore(normalizedQuery, app.normalizedLabel) ?: return@mapNotNull null
@@ -36,7 +36,7 @@ object SearchEngine {
     }
 
     fun searchContacts(query: String, contacts: List<SearchableContact>): List<ScoredContact> {
-        val normalizedQuery = Normalizer.normalize(query)
+        val normalizedQuery = Normalizer.normalize(query.trim())
         return contacts.mapNotNull { contact ->
             val score = matchScore(normalizedQuery, contact.normalizedName) ?: return@mapNotNull null
             ScoredContact(contact, score)
