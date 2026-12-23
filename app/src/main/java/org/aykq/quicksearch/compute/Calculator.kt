@@ -1,5 +1,8 @@
 package org.aykq.quicksearch.compute
 
+import kotlin.math.abs
+import kotlin.math.max
+
 sealed class CalcResult {
     data class Success(val value: Double) : CalcResult()
 
@@ -21,6 +24,7 @@ object Calculator {
     private sealed class Token {
         data class Num(val value: Double) : Token()
         data class Op(val symbol: Char) : Token()
+        object Negate : Token()
         object LParen : Token()
         object RParen : Token()
     }
@@ -32,17 +36,20 @@ object Calculator {
         while (i < s.length) {
             val c = s[i]
             when {
-                c.isDigit() || c == '.' -> {
+                isNumberChar(c) -> {
                     val start = i
-                    while (i < s.length && (s[i].isDigit() || s[i] == '.')) i++
-                    tokens += Token.Num(s.substring(start, i).toDoubleOrNull() ?: throw IllegalArgumentException())
+                    while (i < s.length && isNumberChar(s[i])) i++
+                    tokens += Token.Num(number(s.substring(start, i)))
                 }
-                c == '-' && (tokens.isEmpty() || tokens.last() is Token.Op || tokens.last() == Token.LParen) -> {
+                c == '-' && isUnaryPosition(tokens) -> {
                     i++
-                    val start = i
-                    while (i < s.length && (s[i].isDigit() || s[i] == '.')) i++
-                    if (start == i) throw IllegalArgumentException()
-                    tokens += Token.Num(-(s.substring(start, i).toDoubleOrNull() ?: throw IllegalArgumentException()))
+                    if (i < s.length && s[i] == '(') {
+                        tokens += Token.Negate
+                    } else {
+                        val start = i
+                        while (i < s.length && isNumberChar(s[i])) i++
+                        tokens += Token.Num(-number(s.substring(start, i)))
+                    }
                 }
                 c in "+-*/%^" -> {
                     tokens += Token.Op(c)
@@ -63,10 +70,34 @@ object Calculator {
         return tokens
     }
 
+    private fun isNumberChar(c: Char) = c.isDigit() || c == '.' || c == ','
+
+    private fun isUnaryPosition(tokens: List<Token>): Boolean {
+        val last = tokens.lastOrNull() ?: return true
+        return last is Token.Op || last == Token.LParen || last == Token.Negate
+    }
+
+    // No digit grouping here: a comma is always the decimal mark.
+    private fun number(text: String): Double {
+        if (text.count { it == '.' || it == ',' } > 1) throw IllegalArgumentException()
+        return finite(Numbers.parse(text) ?: throw IllegalArgumentException())
+    }
+
+    private fun finite(value: Double): Double =
+        if (value.isFinite()) value else throw IllegalArgumentException()
+
+    // Drops binary rounding residue, so 0.1+0.2-0.3 is 0.
+    private fun sum(a: Double, b: Double): Double {
+        val result = a + b
+        return if (abs(result) <= max(abs(a), abs(b)) * 1e-9) 0.0 else result
+    }
+
+    private const val NEGATE_PRECEDENCE = 3
+
     private fun precedence(op: Char): Int = when (op) {
         '+', '-' -> 1
         '*', '/', '%' -> 2
-        '^' -> 3
+        '^' -> 4
         else -> 0
     }
 
@@ -79,19 +110,19 @@ object Calculator {
             when (token) {
                 is Token.Num -> output += token
                 is Token.Op -> {
-                    while (opStack.isNotEmpty() && opStack.last() is Token.Op) {
-                        val top = (opStack.last() as Token.Op).symbol
+                    while (opStack.isNotEmpty() && opStack.last() != Token.LParen) {
+                        val top = (opStack.last() as? Token.Op)?.let { precedence(it.symbol) } ?: NEGATE_PRECEDENCE
                         val shouldPop = if (isRightAssociative(token.symbol)) {
-                            precedence(top) > precedence(token.symbol)
+                            top > precedence(token.symbol)
                         } else {
-                            precedence(top) >= precedence(token.symbol)
+                            top >= precedence(token.symbol)
                         }
                         if (!shouldPop) break
                         output += opStack.removeLast()
                     }
                     opStack.addLast(token)
                 }
-                Token.LParen -> opStack.addLast(token)
+                Token.LParen, Token.Negate -> opStack.addLast(token)
                 Token.RParen -> {
                     while (opStack.isNotEmpty() && opStack.last() != Token.LParen) {
                         output += opStack.removeLast()
@@ -114,21 +145,25 @@ object Calculator {
         for (token in rpn) {
             when (token) {
                 is Token.Num -> stack.addLast(token.value)
+                Token.Negate -> {
+                    if (stack.isEmpty()) throw IllegalArgumentException()
+                    stack.addLast(-stack.removeLast())
+                }
                 is Token.Op -> {
                     if (stack.size < 2) throw IllegalArgumentException()
                     val b = stack.removeLast()
                     val a = stack.removeLast()
-                    stack.addLast(
+                    val result =
                         when (token.symbol) {
-                            '+' -> a + b
-                            '-' -> a - b
+                            '+' -> sum(a, b)
+                            '-' -> sum(a, -b)
                             '*' -> a * b
                             '/' -> if (b == 0.0) throw ArithmeticException() else a / b
                             '%' -> if (b == 0.0) throw ArithmeticException() else a % b
                             '^' -> Math.pow(a, b)
                             else -> throw IllegalArgumentException()
-                        },
-                    )
+                        }
+                    stack.addLast(finite(result))
                 }
                 else -> throw IllegalArgumentException()
             }

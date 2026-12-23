@@ -1,8 +1,6 @@
 package org.aykq.quicksearch.compute
 
 import java.util.Locale
-import kotlin.math.abs
-import kotlin.math.floor
 
 enum class UnitCategory { LENGTH, MASS, TEMPERATURE, VOLUME, AREA, SPEED, DATA }
 
@@ -22,7 +20,7 @@ object UnitConverter {
         val symbol: String,
     )
 
-    private val pattern = Regex("^(-?\\d+(?:[.,]\\d+)?)\\s*([^\\s\\d]+\\d?)(?:\\s+(?:to\\s+|in\\s+)?([^\\s\\d]+\\d?))?$")
+    private val pattern = Regex("^(-?\\d+(?:[.,]\\d+)*)\\s*([^\\s\\d]+\\d?)(?:\\s+(?:to\\s+|in\\s+)?([^\\s\\d]+\\d?))?$")
 
     // Keys must exist in [units]; a missing entry means "no implicit target".
     private val defaultTargets = mapOf(
@@ -95,10 +93,10 @@ object UnitConverter {
 
     fun convert(input: String): Result? {
         val match = pattern.find(input.trim()) ?: return null
-        val amount = match.groupValues[1].replace(',', '.').toDoubleOrNull() ?: return null
+        val amount = Numbers.parse(match.groupValues[1]) ?: return null
 
-        val from = units[match.groupValues[2].lowercase(Locale.ROOT)] ?: return null
-        val targetToken = match.groupValues[3].lowercase(Locale.ROOT)
+        val from = units[unitKey(match.groupValues[2])] ?: return null
+        val targetToken = unitKey(match.groupValues[3])
         val to = if (targetToken.isEmpty()) {
             units[defaultTargets[from.key] ?: return null]
         } else {
@@ -113,14 +111,16 @@ object UnitConverter {
         }
         if (!value.isFinite()) return null
 
-        val formatted = "${format(value)} ${to.symbol}"
+        val formatted = "${Numbers.format(value, 2)} ${to.symbol}"
         return Result(
             displayText = formatted,
             copyText = formatted,
-            sourceText = "${format(amount)} ${from.symbol}",
+            sourceText = "${Numbers.format(amount, 6)} ${from.symbol}",
             category = from.category,
         )
     }
+
+    private fun unitKey(token: String) = token.replace('İ', 'i').lowercase(Locale.ROOT)
 
     private fun toCelsius(value: Double, key: String): Double = when (key) {
         "f" -> (value - 32.0) * 5.0 / 9.0
@@ -132,18 +132,5 @@ object UnitConverter {
         "f" -> celsius * 9.0 / 5.0 + 32.0
         "k" -> celsius + 273.15
         else -> celsius
-    }
-
-    private fun format(value: Double): String {
-        val magnitude = abs(value)
-        if (magnitude != 0.0 && (magnitude < 0.01 || magnitude >= 1e12)) {
-            return String.format(Locale.US, "%.4g", value)
-        }
-        val rounded = Math.round(value * 100.0) / 100.0
-        return if (rounded == floor(rounded)) {
-            rounded.toLong().toString()
-        } else {
-            rounded.toString().trimEnd('0').trimEnd('.')
-        }
     }
 }

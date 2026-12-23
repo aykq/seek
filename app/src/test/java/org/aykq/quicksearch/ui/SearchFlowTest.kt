@@ -14,7 +14,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -130,34 +129,81 @@ class SearchFlowTest {
     }
 
     @Test
-    @Ignore("BUG: Math.round saturates and 1e14 is shown as 9.223372036854775E12")
     fun `large products are not clamped`() {
         assertEquals("100000000000000", result("10000000*10000000"))
     }
 
     @Test
-    @Ignore("BUG: overflow shows 9.223372036854775E12 instead of an error or infinity")
     fun `overflow does not show a made-up number`() {
         assertNotEquals("9.223372036854775E12", result("10^400"))
     }
 
     @Test
-    @Ignore("BUG: an undefined result (NaN) is shown as 0")
     fun `square root of a negative number is not zero`() {
         val shown = result("(-8)^0.5")
         assert(shown != "0") { "was $shown" }
     }
 
     @Test
-    @Ignore("BUG: the calculator ignores a decimal comma that units and currency accept")
     fun `calculator accepts a Turkish decimal comma`() {
         assertEquals("5", result("2,5*2"))
     }
 
     @Test
-    @Ignore("BUG: unary minus before a parenthesis gives no result")
     fun `minus before a parenthesis is calculated`() {
         assertEquals("-5", result("-(2+3)"))
+    }
+
+    @Test
+    fun `results that are not finite numbers show nothing`() {
+        for (input in listOf("10^400", "-(10^400)", "(-8)^0.5", "1/(10^400)", "0^-1", "1" + "0".repeat(400))) {
+            assertNull(input, compute(input))
+        }
+    }
+
+    @Test
+    fun `very small and very large results are not flattened or invented`() {
+        assertEquals("1e-07", result("1/10000000"))
+        assertEquals("0.001", result("1/1000"))
+        assertEquals("0", result("0.1+0.2-0.3"))
+        assertEquals("0", result("100.1-100-0.1"))
+        assertEquals("1e-06", result("1.000001-1"))
+        assertEquals("9.007e+15", result("2^53"))
+        assertEquals("1e+300", result("10^300"))
+    }
+
+    @Test
+    fun `a single separator is a decimal mark in the calculator`() {
+        assertEquals("1.234", result("1,234"))
+        assertEquals("1", result("1.000"))
+        assertNull(compute("1.234,56+1"))
+        assertNull(compute("1,234,567+1"))
+        assertNull(compute("2,,3"))
+    }
+
+    @Test
+    fun `negated parentheses follow operator precedence`() {
+        assertEquals("-2", result("10/-(2+3)"))
+        assertEquals("0.25", result("2^-(1+1)"))
+        assertEquals("-25", result("-(2+3)^2"))
+        assertEquals("-6", result("2*-(3)"))
+        assertEquals("2", result("-(-(2))"))
+        assertEquals("1", result("-(2)+3"))
+        assertEquals("4", result("-2^2"))
+    }
+
+    @Test
+    fun `a currency amount too large to hold shows nothing`() {
+        cacheRates()
+        assertNull(compute("9".repeat(400) + " usd"))
+        assertNull(compute("17" + "9".repeat(307) + " usd"))
+    }
+
+    @Test
+    fun `the echoed amount is written the same way for units and currency`() {
+        cacheRates()
+        assertEquals("1.234 m", compute("1.234 m cm")!!.sourceText)
+        assertEquals("1.234 USD  ·  2026-01-02", compute("1.234 usd")!!.sourceText)
     }
 
     @Test
@@ -168,7 +214,6 @@ class SearchFlowTest {
     }
 
     @Test
-    @Ignore("BUG: the query is not trimmed, so one letter plus a space finds nothing")
     fun `trailing space does not lose the match`() {
         set("apps", listOf(app("Chrome")))
         assertEquals(listOf("Chrome"), appNames("c "))
@@ -201,7 +246,6 @@ class SearchFlowTest {
     }
 
     @Test
-    @Ignore("BUG: a trailing space drops an exact name to a fuzzy match, so a longer name ranks first")
     fun `trailing space keeps the exact name first`() {
         set("apps", listOf(app("Maps"), app("Maps Go")))
         assertEquals("Maps", appNames("maps ").first())

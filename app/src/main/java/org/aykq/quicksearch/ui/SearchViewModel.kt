@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.drop
 import org.aykq.quicksearch.compute.CalcResult
 import org.aykq.quicksearch.compute.Calculator
 import org.aykq.quicksearch.compute.CurrencyParser
+import org.aykq.quicksearch.compute.Numbers
 import org.aykq.quicksearch.compute.RatesRepository
 import org.aykq.quicksearch.compute.UnitCategory
 import org.aykq.quicksearch.compute.UnitConverter
@@ -273,23 +274,24 @@ class SearchViewModel(
         CurrencyParser.parse(trimmed)?.let { parsed ->
             val converted = ratesRepository.convert(parsed.amount, parsed.from, parsed.to) ?: return null
             val (value, data) = converted
+            if (!value.isFinite()) return null
             val formatted = String.format(Locale.US, "%.2f %s", value, parsed.to)
             return SearchItem.Compute(
                 titleRes = R.string.section_currency,
                 iconRes = R.drawable.ic_conv_currency,
                 displayText = formatted,
-                sourceText = "${formatNumber(parsed.amount)} ${parsed.from}  ·  ${data.date}",
+                sourceText = "${Numbers.format(parsed.amount, 6)} ${parsed.from}  ·  ${data.date}",
                 copyText = formatted,
             )
         }
 
         val isCalcTrigger = trimmed.startsWith("=") ||
-            trimmed.matches(Regex("^[0-9+\\-*/%^().\\s]+$"))
+            trimmed.matches(Regex("^[0-9+\\-*/%^().,\\s]+$"))
         if (isCalcTrigger) {
             val expression = trimmed.removePrefix("=").trim()
             return when (val result = Calculator.evaluate(expression)) {
                 is CalcResult.Success -> {
-                    val formatted = formatNumber(result.value)
+                    val formatted = Numbers.format(result.value, 6)
                     SearchItem.Compute(
                         titleRes = R.string.section_calculation,
                         iconRes = R.drawable.ic_conv_equals,
@@ -323,15 +325,6 @@ class SearchViewModel(
         UnitCategory.AREA -> R.drawable.ic_conv_area
         UnitCategory.SPEED -> R.drawable.ic_conv_speed
         UnitCategory.DATA -> R.drawable.ic_conv_disk
-    }
-
-    private fun formatNumber(value: Double): String {
-        val rounded = Math.round(value * 1_000_000.0) / 1_000_000.0
-        return if (rounded == Math.floor(rounded) && !rounded.isInfinite()) {
-            rounded.toLong().toString()
-        } else {
-            rounded.toString()
-        }
     }
 
     private companion object {

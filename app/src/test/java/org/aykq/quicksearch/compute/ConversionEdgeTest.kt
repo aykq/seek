@@ -5,7 +5,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import java.util.Locale
 
@@ -112,30 +111,51 @@ class ConversionEdgeTest {
     }
 
     @Test
-    @Ignore("BUG: exponent zero is trimmed, 1.00000000005E10 is shown as 1.00000000005E1")
     fun `large non-integer amounts keep their magnitude`() {
         val result = UnitConverter.convert("10000000000.5 m cm")!!
         assertEquals("10000000000.5 m", result.sourceText)
     }
 
     @Test
-    @Ignore("BUG: values from 1e7 up are printed in E notation")
     fun `amounts in the millions are printed as plain numbers`() {
         assertEquals("12345678.5 m", UnitConverter.convert("12345678.5 m km")!!.sourceText)
     }
 
     @Test
-    @Ignore("BUG: lowercase(ROOT) turns İ into i plus a combining dot, so the unit is unknown")
     fun `units typed in Turkish capitals are recognised`() {
         assertNotNull(unit("5 LİTRE gal"))
         assertNotNull(unit("5 İNÇ cm"))
     }
 
     @Test
-    @Ignore("BUG: an amount with a thousands separator gives no currency result at all")
     fun `currency amount accepts thousands separators`() {
         assertEquals(1234.56, CurrencyParser.parse("1.234,56 usd")?.amount)
         assertEquals(1234.56, CurrencyParser.parse("1,234.56 usd")?.amount)
+    }
+
+    @Test
+    fun `one separator is a decimal mark`() {
+        assertEquals(1.234, CurrencyParser.parse("1,234 usd")!!.amount, 1e-9)
+        assertEquals(1.0, CurrencyParser.parse("1.000 usd")!!.amount, 1e-9)
+    }
+
+    @Test
+    fun `two separators are read as grouping only when the groups are valid`() {
+        assertEquals(1234567.0, CurrencyParser.parse("1.234.567 usd")?.amount)
+        assertEquals(1234567.5, CurrencyParser.parse("1,234,567.5 usd")?.amount)
+        assertEquals("1234.56 m", UnitConverter.convert("1.234,56 m km")!!.sourceText)
+        assertEquals("-1234.5 m", UnitConverter.convert("-1,234.5 m km")!!.sourceText)
+        for (input in listOf("12.34,5", "1,23.45", "1.234.56", "1,234.567,8", "0.123.456", "1234.567,8")) {
+            assertNull(input, CurrencyParser.parse("$input usd"))
+            assertNull(input, unit("$input m km"))
+        }
+    }
+
+    @Test
+    fun `a Turkish capital is recognised in the target unit`() {
+        assertEquals("2.54 cm", unit("1 in CM"))
+        assertEquals("1 in", unit("2.54 cm İNÇ"))
+        assertEquals("1000 mL", unit("1 LİTRE MİLİLİTRE"))
     }
 
     @Test
@@ -145,7 +165,6 @@ class ConversionEdgeTest {
     }
 
     @Test
-    @Ignore("BUG: the copied result loses its exponent zero, 10000000000.5 m is copied as 1.00000000005E1 m")
     fun `large results keep their magnitude`() {
         assertEquals("10000000000.5 m", unit("1000000000050 cm m"))
     }
