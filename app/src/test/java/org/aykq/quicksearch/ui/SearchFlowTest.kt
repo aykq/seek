@@ -168,6 +168,10 @@ class SearchFlowTest {
         assertEquals("0", result("0.1+0.2-0.3"))
         assertEquals("0", result("100.1-100-0.1"))
         assertEquals("1e-06", result("1.000001-1"))
+        assertEquals("1", result("10000000000-9999999999"))
+        assertEquals("0.5", result("1000000000.5-1000000000"))
+        assertEquals("1", result("9007199254740991-9007199254740990"))
+        assertEquals("0", result("1/3+1/3+1/3-1"))
         assertEquals("9.007e+15", result("2^53"))
         assertEquals("1e+300", result("10^300"))
     }

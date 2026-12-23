@@ -1,5 +1,6 @@
 package org.aykq.quicksearch.compute
 
+import java.math.BigDecimal
 import kotlin.math.abs
 import kotlin.math.max
 
@@ -86,10 +87,11 @@ object Calculator {
     private fun finite(value: Double): Double =
         if (value.isFinite()) value else throw IllegalArgumentException()
 
-    // Drops binary rounding residue, so 0.1+0.2-0.3 is 0.
+    // Adds in decimal so 0.1+0.2-0.3 is 0; the residue cut must stay near machine precision.
     private fun sum(a: Double, b: Double): Double {
-        val result = a + b
-        return if (abs(result) <= max(abs(a), abs(b)) * 1e-9) 0.0 else result
+        val result = BigDecimal.valueOf(a).add(BigDecimal.valueOf(b)).toDouble()
+        val fractional = a % 1.0 != 0.0 || b % 1.0 != 0.0
+        return if (fractional && abs(result) <= max(abs(a), abs(b)) * 1e-15) 0.0 else result
     }
 
     private const val NEGATE_PRECEDENCE = 3
