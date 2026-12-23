@@ -168,7 +168,7 @@ class SearchFlowTest {
     }
 
     @Test
-    @Ignore("BUG: the query is not trimmed, so a trailing space hides the app")
+    @Ignore("BUG: the query is not trimmed, so one letter plus a space finds nothing")
     fun `trailing space does not lose the match`() {
         set("apps", listOf(app("Chrome")))
         assertEquals(listOf("Chrome"), appNames("c "))
@@ -198,5 +198,12 @@ class SearchFlowTest {
         assertEquals(listOf("Ada"), names)
         assertEquals("Maps", viewModel.firstAppOrNull()!!.label)
         assertEquals(1, items.value.filterIsInstance<SearchItem.AppGrid>().single().entries.size)
+    }
+
+    @Test
+    @Ignore("BUG: a trailing space drops an exact name to a fuzzy match, so a longer name ranks first")
+    fun `trailing space keeps the exact name first`() {
+        set("apps", listOf(app("Maps"), app("Maps Go")))
+        assertEquals("Maps", appNames("maps ").first())
     }
 }

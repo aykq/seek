@@ -62,6 +62,8 @@ class ConversionEdgeTest {
         turkishLocale()
         assertEquals("1.61 km", unit("1 MI KM"))
         assertEquals("2.54 cm", unit("1 IN CM"))
+        assertEquals("0.62 mi", unit("1 KM MI"))
+        assertEquals("3.94 in", unit("10 CM IN"))
     }
 
     @Test
@@ -80,6 +82,8 @@ class ConversionEdgeTest {
             "1 km2 ha" to "100 ha", "1 acre m2" to "4046.86 m²", "100 ft2 m2" to "9.29 m²",
             "1 kn kmh" to "1.85 km/h", "10 mps kmh" to "36 km/h", "100 mph kmh" to "160.93 km/h",
             "1 tb gb" to "1024 GB", "8 bit b" to "1 B", "8 mbit mb" to "1 MB",
+            "100 floz l" to "2.96 L", "10000 cm2 m2" to "1 m²", "100 yd2 m2" to "83.61 m²",
+            "1 kb b" to "1024 B", "8 kbit kb" to "1 KB", "8 gbit gb" to "1 GB",
         )
         for ((input, output) in expected) assertEquals(input, output, unit(input))
     }
@@ -97,7 +101,13 @@ class ConversionEdgeTest {
             "mm", "cm", "m", "km", "in", "ft", "yd", "mi", "nmi", "c", "f", "k",
             "mps", "kmh", "kn", "mph", "ha", "acre", "l", "gal", "kg", "lb", "g", "oz",
         )
-        for (source in sources) assertNotNull(source, unit("5 $source"))
+        val targets = listOf(
+            "in", "in", "ft", "mi", "m", "m", "m", "km", "km", "°F", "°C", "°C",
+            "km/h", "m/s", "km/h", "km/h", "acre", "ha", "gal", "L", "lb", "kg", "oz", "g",
+        )
+        for ((source, target) in sources.zip(targets)) {
+            assertEquals(source, target, unit("5 $source")?.substringAfter(' '))
+        }
         assertEquals("2.27 kg", unit("5 lb"))
     }
 
@@ -132,5 +142,11 @@ class ConversionEdgeTest {
     fun `incomplete inputs are not conversions`() {
         assertNull(unit("10 km to"))
         assertNull(unit("km mi"))
+    }
+
+    @Test
+    @Ignore("BUG: the copied result loses its exponent zero, 10000000000.5 m is copied as 1.00000000005E1 m")
+    fun `large results keep their magnitude`() {
+        assertEquals("10000000000.5 m", unit("1000000000050 cm m"))
     }
 }

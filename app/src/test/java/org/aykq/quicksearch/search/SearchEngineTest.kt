@@ -132,4 +132,20 @@ class SearchEngineTest {
         val elapsedMs = (System.nanoTime() - start) / 1_000_000.0
         assertTrue("expected <2ms, was ${elapsedMs}ms", elapsedMs < 2.0)
     }
+
+    @Test
+    fun `match kinds rank from exact down to fuzzy`() {
+        val expected = listOf("Map", "Mapper", "Google Maps", "My App Place", "Bitmap", "Mop")
+        val results = SearchEngine.searchApps("map", expected.reversed().map { app(it) })
+        assertEquals(expected, results.map { it.app.label })
+    }
+
+    @Test
+    fun `fuzzy score drops with each typo and with extra length up to two`() {
+        fun score(query: String, label: String) = SearchEngine.searchApps(query, listOf(app(label))).single().score
+        assertEquals(7, score("telegrem", "Telegram"))
+        assertEquals(4, score("tulegrem", "Telegram"))
+        assertEquals(5, score("yotube", "Youtubemusickids"))
+        assertEquals(5, score("gmial", "Gmailgolite"))
+    }
 }
