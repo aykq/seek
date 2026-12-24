@@ -136,7 +136,21 @@ class ConversionEdgeTest {
     @Test
     fun `one separator is a decimal mark`() {
         assertEquals(1.234, CurrencyParser.parse("1,234 usd")!!.amount, 1e-9)
-        assertEquals(1.0, CurrencyParser.parse("1.000 usd")!!.amount, 1e-9)
+        assertEquals(1.0, CurrencyParser.parse("1,000 usd")!!.amount, 1e-9)
+        assertEquals("1.5 m", UnitConverter.convert("1.500 m km")!!.sourceText)
+    }
+
+    @Test
+    fun `a dot before exactly three digits groups thousands in currency`() {
+        fun amount(text: String) = CurrencyParser.parse("$text usd")!!.amount
+        assertEquals(1000.0, amount("1.000"), 1e-9)
+        assertEquals(1500.0, amount("1.500"), 1e-9)
+        assertEquals(250000.0, amount("250.000"), 1e-9)
+        assertEquals(1.5, amount("1.5"), 1e-9)
+        assertEquals(1.25, amount("1.25"), 1e-9)
+        assertEquals(0.125, amount("0.125"), 1e-9)
+        assertEquals(1234.567, amount("1234.567"), 1e-9)
+        assertEquals(1.2345, amount("1.2345"), 1e-9)
     }
 
     @Test

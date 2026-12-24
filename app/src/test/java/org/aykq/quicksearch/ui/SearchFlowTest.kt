@@ -193,7 +193,7 @@ class SearchFlowTest {
         assertEquals("-6", result("2*-(3)"))
         assertEquals("2", result("-(-(2))"))
         assertEquals("1", result("-(2)+3"))
-        assertEquals("4", result("-2^2"))
+        assertEquals("-4", result("-2^2"))
     }
 
     @Test
@@ -204,10 +204,10 @@ class SearchFlowTest {
     }
 
     @Test
-    fun `the echoed amount is written the same way for units and currency`() {
+    fun `the echoed amount shows how the number was read`() {
         cacheRates()
         assertEquals("1.234 m", compute("1.234 m cm")!!.sourceText)
-        assertEquals("1.234 USD  ·  2026-01-02", compute("1.234 usd")!!.sourceText)
+        assertEquals("1234 USD  ·  2026-01-02", compute("1.234 usd")!!.sourceText)
     }
 
     @Test

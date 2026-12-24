@@ -47,6 +47,26 @@ class CalculatorTest {
     }
 
     @Test
+    fun `a leading minus applies after the power`() {
+        assertEquals(-4.0, success("-2^2"), 1e-9)
+        assertEquals(4.0, success("(-2)^2"), 1e-9)
+        assertEquals(0.25, success("2^-2"), 1e-9)
+        assertEquals(0.0625, success("2^-2^2"), 1e-9)
+        assertEquals(1.0, success("5+-2^2"), 1e-9)
+        assertEquals(-2.0, success("-5%3"), 1e-9)
+        assertEquals(-6.0, success("2*-3"), 1e-9)
+        assertEquals(8.0, success("5--3"), 1e-9)
+        assertEquals(-5.0, success("-(2+3)"), 1e-9)
+    }
+
+    @Test
+    fun `a minus needs a number or a parenthesis after it`() {
+        for (input in listOf("-", "--2", "2*-", "-*2", "2^--2")) {
+            assertTrue(input, Calculator.evaluate(input) is CalcResult.Error)
+        }
+    }
+
+    @Test
     fun `incomplete expression is a recoverable error, not a crash`() {
         val result = Calculator.evaluate("2+")
         assertTrue(result is CalcResult.Error)

@@ -44,13 +44,8 @@ object Calculator {
                 }
                 c == '-' && isUnaryPosition(tokens) -> {
                     i++
-                    if (i < s.length && s[i] == '(') {
-                        tokens += Token.Negate
-                    } else {
-                        val start = i
-                        while (i < s.length && isNumberChar(s[i])) i++
-                        tokens += Token.Num(-number(s.substring(start, i)))
-                    }
+                    if (i >= s.length || (s[i] != '(' && !isNumberChar(s[i]))) throw IllegalArgumentException()
+                    tokens += Token.Negate
                 }
                 c in "+-*/%^" -> {
                     tokens += Token.Op(c)
