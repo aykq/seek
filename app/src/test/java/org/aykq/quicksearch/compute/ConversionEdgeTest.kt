@@ -80,39 +80,39 @@ class ConversionEdgeTest {
     @Test
     fun `capital I units are recognised on a Turkish phone`() {
         turkishLocale()
-        assertEquals("1.61 km", unit("1 MI KM"))
-        assertEquals("2.54 cm", unit("1 IN CM"))
-        assertEquals("0.62 mi", unit("1 KM MI"))
-        assertEquals("3.94 in", unit("10 CM IN"))
+        assertEquals("1,61 km", unit("1 MI KM"))
+        assertEquals("2,54 cm", unit("1 IN CM"))
+        assertEquals("0,62 mi", unit("1 KM MI"))
+        assertEquals("3,94 in", unit("10 CM IN"))
     }
 
     @Test
-    fun `numbers use a dot decimal separator on a Turkish phone`() {
+    fun `unit results use Turkish separators on a Turkish phone`() {
         turkishLocale()
-        assertEquals("6.214e-07 mi", unit("1 mm mi"))
-        assertEquals("6.21 mi", unit("10 km mi"))
+        assertEquals("6,214e-07 mi", unit("1 mm mi"))
+        assertEquals("6,21 mi", unit("10 km mi"))
     }
 
     @Test
     fun `unit factors`() {
         val expected = mapOf(
-            "1 yd m" to "0.91 m", "100 yd m" to "91.44 m", "1 nmi m" to "1852 m",
-            "1 t kg" to "1000 kg", "1 lb g" to "453.59 g", "10 oz g" to "283.5 g",
-            "1 gal ml" to "3785.41 mL", "1 qt ml" to "946.35 mL", "1 pt ml" to "473.18 mL",
-            "1 km2 ha" to "100 ha", "1 acre m2" to "4046.86 m²", "100 ft2 m2" to "9.29 m²",
-            "1 kn kmh" to "1.85 km/h", "10 mps kmh" to "36 km/h", "100 mph kmh" to "160.93 km/h",
-            "1 tb gb" to "1024 GB", "8 bit b" to "1 B", "8 mbit mb" to "1 MB",
-            "100 floz l" to "2.96 L", "10000 cm2 m2" to "1 m²", "100 yd2 m2" to "83.61 m²",
-            "1 kb b" to "1024 B", "8 kbit kb" to "1 KB", "8 gbit gb" to "1 GB",
+            "1 yd m" to "0,91 m", "100 yd m" to "91,44 m", "1 nmi m" to "1.852 m",
+            "1 t kg" to "1.000 kg", "1 lb g" to "453,59 g", "10 oz g" to "283,5 g",
+            "1 gal ml" to "3.785,41 mL", "1 qt ml" to "946,35 mL", "1 pt ml" to "473,18 mL",
+            "1 km2 ha" to "100 ha", "1 acre m2" to "4.046,86 m²", "100 ft2 m2" to "9,29 m²",
+            "1 kn kmh" to "1,85 km/h", "10 mps kmh" to "36 km/h", "100 mph kmh" to "160,93 km/h",
+            "1 tb gb" to "1.024 GB", "8 bit b" to "1 B", "8 mbit mb" to "1 MB",
+            "100 floz l" to "2,96 L", "10000 cm2 m2" to "1 m²", "100 yd2 m2" to "83,61 m²",
+            "1 kb b" to "1.024 B", "8 kbit kb" to "1 KB", "8 gbit gb" to "1 GB",
         )
         for ((input, output) in expected) assertEquals(input, output, unit(input))
     }
 
     @Test
     fun `kelvin conversions`() {
-        assertEquals("273.15 K", unit("0 c k"))
-        assertEquals("-273.15 °C", unit("0 k"))
-        assertEquals("255.37 K", unit("0 f k"))
+        assertEquals("273,15 K", unit("0 c k"))
+        assertEquals("-273,15 °C", unit("0 k"))
+        assertEquals("255,37 K", unit("0 f k"))
     }
 
     @Test
@@ -128,18 +128,18 @@ class ConversionEdgeTest {
         for ((source, target) in sources.zip(targets)) {
             assertEquals(source, target, unit("5 $source")?.substringAfter(' '))
         }
-        assertEquals("2.27 kg", unit("5 lb"))
+        assertEquals("2,27 kg", unit("5 lb"))
     }
 
     @Test
     fun `large non-integer amounts keep their magnitude`() {
         val result = UnitConverter.convert("10000000000.5 m cm")!!
-        assertEquals("10000000000.5 m", result.sourceText)
+        assertEquals("10.000.000.000,5 m", result.sourceText)
     }
 
     @Test
     fun `amounts in the millions are printed as plain numbers`() {
-        assertEquals("12345678.5 m", UnitConverter.convert("12345678.5 m km")!!.sourceText)
+        assertEquals("12.345.678,5 m", UnitConverter.convert("12345678.5 m km")!!.sourceText)
     }
 
     @Test
@@ -158,7 +158,18 @@ class ConversionEdgeTest {
     fun `one separator is a decimal mark`() {
         assertEquals(1.234, CurrencyParser.parse("1,234 usd")!!.amount, 1e-9)
         assertEquals(1.0, CurrencyParser.parse("1,000 usd")!!.amount, 1e-9)
-        assertEquals("1.5 m", UnitConverter.convert("1.500 m km")!!.sourceText)
+        assertEquals("1,5 m", UnitConverter.convert("1,500 m km")!!.sourceText)
+    }
+
+    @Test
+    fun `every result can be typed back`() {
+        for (value in listOf(0.125, 1.234, 12.5, 999.0, 1000.0, 1234.567, 250000.0, 1234567.89, -1000.0, -1234.5, 1e14)) {
+            val text = Numbers.format(value, 6)
+            assertEquals(text, value, Numbers.parse(text)!!, 1e-9)
+            assertEquals(text, value, calc(text), 1e-9)
+        }
+        assertEquals("1.000 m", UnitConverter.convert("1.000 m km")!!.sourceText)
+        assertEquals("-1.000 °C", UnitConverter.convert("-1.000 c f")!!.sourceText)
     }
 
     @Test
@@ -178,8 +189,8 @@ class ConversionEdgeTest {
     fun `two separators are read as grouping only when the groups are valid`() {
         assertEquals(1234567.0, CurrencyParser.parse("1.234.567 usd")?.amount)
         assertEquals(1234567.5, CurrencyParser.parse("1,234,567.5 usd")?.amount)
-        assertEquals("1234.56 m", UnitConverter.convert("1.234,56 m km")!!.sourceText)
-        assertEquals("-1234.5 m", UnitConverter.convert("-1,234.5 m km")!!.sourceText)
+        assertEquals("1.234,56 m", UnitConverter.convert("1.234,56 m km")!!.sourceText)
+        assertEquals("-1.234,5 m", UnitConverter.convert("-1,234.5 m km")!!.sourceText)
         for (input in listOf("12.34,5", "1,23.45", "1.234.56", "1,234.567,8", "0.123.456", "1234.567,8")) {
             assertNull(input, CurrencyParser.parse("$input usd"))
             assertNull(input, unit("$input m km"))
@@ -188,9 +199,9 @@ class ConversionEdgeTest {
 
     @Test
     fun `a Turkish capital is recognised in the target unit`() {
-        assertEquals("2.54 cm", unit("1 in CM"))
+        assertEquals("2,54 cm", unit("1 in CM"))
         assertEquals("1 in", unit("2.54 cm İNÇ"))
-        assertEquals("1000 mL", unit("1 LİTRE MİLİLİTRE"))
+        assertEquals("1.000 mL", unit("1 LİTRE MİLİLİTRE"))
     }
 
     @Test
@@ -201,6 +212,6 @@ class ConversionEdgeTest {
 
     @Test
     fun `large results keep their magnitude`() {
-        assertEquals("10000000000.5 m", unit("1000000000050 cm m"))
+        assertEquals("10.000.000.000,5 m", unit("1000000000050 cm m"))
     }
 }

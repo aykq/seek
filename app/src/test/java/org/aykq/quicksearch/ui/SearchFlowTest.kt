@@ -90,8 +90,8 @@ class SearchFlowTest {
     @Test
     fun `calculator result is shown and copyable`() {
         val item = compute("=0.1+0.2")!!
-        assertEquals("0.3", item.displayText)
-        assertEquals("0.3", item.copyText)
+        assertEquals("0,3", item.displayText)
+        assertEquals("0,3", item.copyText)
         assertEquals("0.1+0.2", item.sourceText)
     }
 
@@ -111,7 +111,7 @@ class SearchFlowTest {
     @Test
     fun `speed pairs are converted as units, not looked up as currencies`() {
         cacheRates()
-        assertEquals("62.14 mph", result("100 kmh mph"))
+        assertEquals("62,14 mph", result("100 kmh mph"))
     }
 
     @Test
@@ -120,7 +120,7 @@ class SearchFlowTest {
         val item = compute("12,5 usd")!!
         assertEquals("500,00 TRY", item.displayText)
         assertEquals("500,00 TRY", item.copyText)
-        assertEquals("12.5 USD  ·  2026-01-02", item.sourceText)
+        assertEquals("12,5 USD  ·  2026-01-02", item.sourceText)
     }
 
     @Test
@@ -130,7 +130,7 @@ class SearchFlowTest {
 
     @Test
     fun `large products are not clamped`() {
-        assertEquals("100000000000000", result("10000000*10000000"))
+        assertEquals("100.000.000.000.000", result("10000000*10000000"))
     }
 
     @Test
@@ -164,36 +164,39 @@ class SearchFlowTest {
     @Test
     fun `very small and very large results are not flattened or invented`() {
         assertEquals("1e-07", result("1/10000000"))
-        assertEquals("0.001", result("1/1000"))
+        assertEquals("0,001", result("1/1000"))
         assertEquals("0", result("0.1+0.2-0.3"))
         assertEquals("0", result("100.1-100-0.1"))
         assertEquals("1e-06", result("1.000001-1"))
         assertEquals("1", result("10000000000-9999999999"))
-        assertEquals("0.5", result("1000000000.5-1000000000"))
+        assertEquals("0,5", result("1000000000.5-1000000000"))
         assertEquals("1", result("9007199254740991-9007199254740990"))
         assertEquals("0", result("1/3+1/3+1/3-1"))
-        assertEquals("9.007e+15", result("2^53"))
+        assertEquals("9,007e+15", result("2^53"))
         assertEquals("1e+300", result("10^300"))
     }
 
     @Test
-    fun `a single separator is a decimal mark in the calculator`() {
-        assertEquals("1.234", result("1,234"))
-        assertEquals("1", result("1.000"))
+    fun `a lone dot before three digits groups thousands in the calculator`() {
+        assertEquals("1,234", result("1,234"))
+        assertEquals("1", result("1,000"))
+        assertEquals("1.000", result("1.000"))
+        assertEquals("2.468", result("1.234*2"))
+        assertEquals("0,25", result("0.125*2"))
         assertNull(compute("2,,3"))
     }
 
     @Test
     fun `two separators are read as grouping in the calculator`() {
-        assertEquals("1235.56", result("1.234,56+1"))
-        assertEquals("1234568", result("1,234,567+1"))
+        assertEquals("1.235,56", result("1.234,56+1"))
+        assertEquals("1.234.568", result("1,234,567+1"))
         assertNull(compute("12.34,5+1"))
     }
 
     @Test
     fun `negated parentheses follow operator precedence`() {
         assertEquals("-2", result("10/-(2+3)"))
-        assertEquals("0.25", result("2^-(1+1)"))
+        assertEquals("0,25", result("2^-(1+1)"))
         assertEquals("-25", result("-(2+3)^2"))
         assertEquals("-6", result("2*-(3)"))
         assertEquals("2", result("-(-(2))"))
@@ -212,7 +215,7 @@ class SearchFlowTest {
     fun `the echoed amount shows how the number was read`() {
         cacheRates()
         assertEquals("1.234 m", compute("1.234 m cm")!!.sourceText)
-        assertEquals("1234 USD  ·  2026-01-02", compute("1.234 usd")!!.sourceText)
+        assertEquals("1.234 USD  ·  2026-01-02", compute("1.234 usd")!!.sourceText)
     }
 
     @Test

@@ -12,14 +12,14 @@ class UnitConverterTest {
     @Test
     fun length() {
         val result = r("10 km mi")!!
-        assertEquals("6.21 mi", result.copyText)
+        assertEquals("6,21 mi", result.copyText)
         assertEquals("10 km", result.sourceText)
         assertEquals(UnitCategory.LENGTH, result.category)
     }
 
     @Test
     fun `glued source unit`() {
-        assertTrue(r("5kg lb")!!.copyText.startsWith("11.02"))
+        assertTrue(r("5kg lb")!!.copyText.startsWith("11,02"))
     }
 
     @Test
@@ -47,34 +47,34 @@ class UnitConverterTest {
 
     @Test
     fun `inch as a target unit still works`() {
-        assertEquals("3.94 in", r("10 cm in")!!.copyText)
+        assertEquals("3,94 in", r("10 cm in")!!.copyText)
     }
 
     @Test
     fun speed() {
         val result = r("100 kmh mph")!!
-        assertTrue(result.copyText.startsWith("62.1"))
+        assertTrue(result.copyText.startsWith("62,1"))
         assertEquals("100 km/h", result.sourceText)
     }
 
     @Test
     fun data() {
-        assertEquals("1024 MB", r("1 gb mb")!!.copyText)
+        assertEquals("1.024 MB", r("1 gb mb")!!.copyText)
     }
 
     @Test
     fun mass() {
-        assertEquals("35.27 oz", r("1 kg oz")!!.copyText)
+        assertEquals("35,27 oz", r("1 kg oz")!!.copyText)
     }
 
     @Test
     fun volume() {
-        assertTrue(r("1 gal l")!!.copyText.startsWith("3.79"))
+        assertTrue(r("1 gal l")!!.copyText.startsWith("3,79"))
     }
 
     @Test
     fun area() {
-        assertEquals("10000 m²", r("1 ha m2")!!.copyText)
+        assertEquals("10.000 m²", r("1 ha m2")!!.copyText)
     }
 
     @Test
@@ -90,8 +90,8 @@ class UnitConverterTest {
     @Test
     fun `very small results keep significant digits`() {
         assertTrue(r("1 mm mi")!!.copyText.first().isDigit())
-        assertTrue(r("1 mm mi")!!.copyText.startsWith("6.214e-07"))
-        assertEquals("0.003937 in", r("0.1 mm in")!!.copyText)
+        assertTrue(r("1 mm mi")!!.copyText.startsWith("6,214e-07"))
+        assertEquals("0,003937 in", r("0.1 mm in")!!.copyText)
     }
 
     @Test
@@ -99,12 +99,12 @@ class UnitConverterTest {
 
     @Test
     fun `missing target falls back to the default unit`() {
-        assertEquals("3.11 mi", r("5 km")!!.copyText)
-        assertEquals("3.11 mi", r("5km")!!.copyText)
-        assertEquals("8.05 km", r("5 mi")!!.copyText)
-        assertEquals("16.4 ft", r("5 m")!!.copyText)
+        assertEquals("3,11 mi", r("5 km")!!.copyText)
+        assertEquals("3,11 mi", r("5km")!!.copyText)
+        assertEquals("8,05 km", r("5 mi")!!.copyText)
+        assertEquals("16,4 ft", r("5 m")!!.copyText)
         assertEquals("68 °F", r("20 c")!!.copyText)
-        assertEquals("11.02 lb", r("5 kg")!!.copyText)
+        assertEquals("11,02 lb", r("5 kg")!!.copyText)
     }
 
     @Test
