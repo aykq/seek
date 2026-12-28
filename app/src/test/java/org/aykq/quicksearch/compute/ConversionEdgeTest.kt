@@ -34,7 +34,7 @@ class ConversionEdgeTest {
 
     @Test
     fun `malformed expressions are errors`() {
-        for (input in listOf("(2+3", "2+3)", "1..2+1", "()", "2,,3")) {
+        for (input in listOf("(2+3", "2+3)", "1..2+1", "()", "2,,3", "12.34,5", "1.234.56")) {
             assertTrue(input, Calculator.evaluate(input) is CalcResult.Error)
         }
     }
@@ -48,6 +48,27 @@ class ConversionEdgeTest {
     @Test
     fun `currency amount accepts a Turkish decimal comma`() {
         assertEquals(12.5, CurrencyParser.parse("12,5 usd")!!.amount, 1e-9)
+    }
+
+    @Test
+    fun `money uses Turkish separators on every phone`() {
+        for (tag in listOf("tr-TR", "en-US", "ar-EG")) {
+            Locale.setDefault(Locale.forLanguageTag(tag))
+            assertEquals("51.463,20", Numbers.formatMoney(51463.2))
+            assertEquals("1.234.567,89", Numbers.formatMoney(1234567.89))
+            assertEquals("999,50", Numbers.formatMoney(999.5))
+            assertEquals("0,00", Numbers.formatMoney(0.0))
+        }
+    }
+
+    @Test
+    fun `copied money can be typed back`() {
+        for (value in listOf(0.5, 999.5, 1000.0, 51463.2, 1234567.89)) {
+            val text = Numbers.formatMoney(value)
+            assertEquals(text, value, calc(text), 1e-9)
+            assertEquals(text, value, CurrencyParser.parse("$text TRY usd")!!.amount, 1e-9)
+        }
+        assertEquals(102926.4, calc("51.463,20*2"), 1e-9)
     }
 
     @Test

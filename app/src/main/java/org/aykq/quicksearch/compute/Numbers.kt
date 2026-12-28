@@ -21,6 +21,9 @@ object Numbers {
         return plain.toDoubleOrNull()?.takeIf { it.isFinite() }
     }
 
+    fun formatMoney(value: Double): String =
+        String.format(Locale.US, "%,.2f", value).replace(',', ' ').replace('.', ',').replace(' ', '.')
+
     fun format(value: Double, maxDecimals: Int): String {
         val magnitude = abs(value)
         if (magnitude == 0.0) return "0"

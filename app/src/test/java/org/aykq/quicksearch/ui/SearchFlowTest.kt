@@ -115,11 +115,11 @@ class SearchFlowTest {
     }
 
     @Test
-    fun `currency result has a dot separator, two decimals and the rate date`() {
+    fun `currency result has Turkish separators, two decimals and the rate date`() {
         cacheRates()
         val item = compute("12,5 usd")!!
-        assertEquals("500.00 TRY", item.displayText)
-        assertEquals("500.00 TRY", item.copyText)
+        assertEquals("500,00 TRY", item.displayText)
+        assertEquals("500,00 TRY", item.copyText)
         assertEquals("12.5 USD  ·  2026-01-02", item.sourceText)
     }
 
@@ -180,9 +180,14 @@ class SearchFlowTest {
     fun `a single separator is a decimal mark in the calculator`() {
         assertEquals("1.234", result("1,234"))
         assertEquals("1", result("1.000"))
-        assertNull(compute("1.234,56+1"))
-        assertNull(compute("1,234,567+1"))
         assertNull(compute("2,,3"))
+    }
+
+    @Test
+    fun `two separators are read as grouping in the calculator`() {
+        assertEquals("1235.56", result("1.234,56+1"))
+        assertEquals("1234568", result("1,234,567+1"))
+        assertNull(compute("12.34,5+1"))
     }
 
     @Test

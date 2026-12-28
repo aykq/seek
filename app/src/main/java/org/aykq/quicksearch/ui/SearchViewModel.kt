@@ -275,7 +275,7 @@ class SearchViewModel(
             val converted = ratesRepository.convert(parsed.amount, parsed.from, parsed.to) ?: return null
             val (value, data) = converted
             if (!value.isFinite()) return null
-            val formatted = String.format(Locale.US, "%.2f %s", value, parsed.to)
+            val formatted = "${Numbers.formatMoney(value)} ${parsed.to}"
             return SearchItem.Compute(
                 titleRes = R.string.section_currency,
                 iconRes = R.drawable.ic_conv_currency,

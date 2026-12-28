@@ -73,11 +73,8 @@ object Calculator {
         return last is Token.Op || last == Token.LParen || last == Token.Negate
     }
 
-    // No digit grouping here: a comma is always the decimal mark.
-    private fun number(text: String): Double {
-        if (text.count { it == '.' || it == ',' } > 1) throw IllegalArgumentException()
-        return finite(Numbers.parse(text) ?: throw IllegalArgumentException())
-    }
+    private fun number(text: String): Double =
+        finite(Numbers.parse(text) ?: throw IllegalArgumentException())
 
     private fun finite(value: Double): Double =
         if (value.isFinite()) value else throw IllegalArgumentException()
