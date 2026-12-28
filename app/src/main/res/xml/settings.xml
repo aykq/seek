@@ -46,4 +46,17 @@
             app:title="@string/menu_usage_access" />
     </PreferenceCategory>
 
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        app:title="@string/settings_category_calculations">
+        <ListPreference
+            app:defaultValue="auto"
+            app:entries="@array/number_format_entries"
+            app:entryValues="@array/number_format_values"
+            app:iconSpaceReserved="false"
+            app:key="number_format"
+            app:title="@string/settings_number_format"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
 </PreferenceScreen>

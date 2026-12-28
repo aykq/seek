@@ -33,7 +33,7 @@ import kotlinx.coroutines.flow.drop
 import org.aykq.quicksearch.compute.CalcResult
 import org.aykq.quicksearch.compute.Calculator
 import org.aykq.quicksearch.compute.CurrencyParser
-import org.aykq.quicksearch.compute.Numbers
+import org.aykq.quicksearch.compute.NumberStyle
 import org.aykq.quicksearch.compute.RatesRepository
 import org.aykq.quicksearch.compute.UnitCategory
 import org.aykq.quicksearch.compute.UnitConverter
@@ -41,6 +41,7 @@ import org.aykq.quicksearch.R
 import org.aykq.quicksearch.search.SearchEngine
 import org.aykq.quicksearch.search.SearchableApp
 import org.aykq.quicksearch.search.SearchableContact
+import org.aykq.quicksearch.settings.SettingsActivity
 import java.util.Locale
 
 class SearchViewModel(
@@ -63,6 +64,9 @@ class SearchViewModel(
 
     @Volatile
     private var contacts: List<ContactEntry> = emptyList()
+
+    @Volatile
+    private var numberStyle: NumberStyle = NumberStyle.of(null, Locale.getDefault(Locale.Category.FORMAT))
 
     private var query: String = ""
 
@@ -107,6 +111,16 @@ class SearchViewModel(
             }
             if (fresh != systemLaunches) {
                 systemLaunches = fresh
+                rebuild()
+            }
+        }
+    }
+
+    fun refreshNumberStyleInBackground() {
+        appScope.launch {
+            val fresh = SettingsActivity.numberStyle(appContext)
+            if (fresh != numberStyle) {
+                numberStyle = fresh
                 rebuild()
             }
         }
@@ -259,9 +273,10 @@ class SearchViewModel(
     private fun computeResultFor(rawQuery: String): SearchItem.Compute? {
         val trimmed = rawQuery.trim()
         if (trimmed.isEmpty()) return null
+        val style = numberStyle
 
         // Units before currency: pairs like `100 kmh mph` also fit the currency pattern and would vanish there.
-        UnitConverter.convert(trimmed)?.let { converted ->
+        UnitConverter.convert(trimmed, style)?.let { converted ->
             return SearchItem.Compute(
                 titleRes = R.string.section_conversion,
                 iconRes = iconFor(converted.category),
@@ -271,16 +286,16 @@ class SearchViewModel(
             )
         }
 
-        CurrencyParser.parse(trimmed)?.let { parsed ->
+        CurrencyParser.parse(trimmed, style)?.let { parsed ->
             val converted = ratesRepository.convert(parsed.amount, parsed.from, parsed.to) ?: return null
             val (value, data) = converted
             if (!value.isFinite()) return null
-            val formatted = "${Numbers.formatMoney(value)} ${parsed.to}"
+            val formatted = "${style.formatMoney(value)} ${parsed.to}"
             return SearchItem.Compute(
                 titleRes = R.string.section_currency,
                 iconRes = R.drawable.ic_conv_currency,
                 displayText = formatted,
-                sourceText = "${Numbers.format(parsed.amount, 6)} ${parsed.from}  ·  ${data.date}",
+                sourceText = "${style.ungrouped(parsed.amount)} ${parsed.from}  ·  ${data.date}",
                 copyText = formatted,
             )
         }
@@ -289,14 +304,14 @@ class SearchViewModel(
             trimmed.matches(Regex("^[0-9+\\-*/%^().,\\s]+$"))
         if (isCalcTrigger) {
             val expression = trimmed.removePrefix("=").trim()
-            return when (val result = Calculator.evaluate(expression)) {
+            return when (val result = Calculator.evaluate(expression, style)) {
                 is CalcResult.Success -> {
-                    val formatted = Numbers.format(result.value, 6)
+                    val formatted = style.format(result.value, 6)
                     SearchItem.Compute(
                         titleRes = R.string.section_calculation,
                         iconRes = R.drawable.ic_conv_equals,
                         displayText = formatted,
-                        sourceText = expression,
+                        sourceText = result.reading,
                         copyText = formatted,
                     )
                 }

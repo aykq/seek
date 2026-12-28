@@ -8,7 +8,7 @@ import org.junit.Test
 class CalculatorTest {
 
     private fun success(expression: String): Double {
-        val result = Calculator.evaluate(expression)
+        val result = Calculator.evaluate(expression, NumberStyle.DECIMAL_COMMA)
         check(result is CalcResult.Success) { "expected Success, was $result" }
         return result.value
     }
@@ -25,14 +25,14 @@ class CalculatorTest {
 
     @Test
     fun `division by zero is a non-crashing error`() {
-        val result = Calculator.evaluate("10/0")
+        val result = Calculator.evaluate("10/0", NumberStyle.DECIMAL_COMMA)
         assertTrue(result is CalcResult.Error)
         assertFalse((result as CalcResult.Error).incomplete)
     }
 
     @Test
     fun `modulo by zero is also a non-crashing error`() {
-        val result = Calculator.evaluate("10%0")
+        val result = Calculator.evaluate("10%0", NumberStyle.DECIMAL_COMMA)
         assertTrue(result is CalcResult.Error)
     }
 
@@ -62,13 +62,13 @@ class CalculatorTest {
     @Test
     fun `a minus needs a number or a parenthesis after it`() {
         for (input in listOf("-", "--2", "2*-", "-*2", "2^--2")) {
-            assertTrue(input, Calculator.evaluate(input) is CalcResult.Error)
+            assertTrue(input, Calculator.evaluate(input, NumberStyle.DECIMAL_COMMA) is CalcResult.Error)
         }
     }
 
     @Test
     fun `incomplete expression is a recoverable error, not a crash`() {
-        val result = Calculator.evaluate("2+")
+        val result = Calculator.evaluate("2+", NumberStyle.DECIMAL_COMMA)
         assertTrue(result is CalcResult.Error)
         assertTrue((result as CalcResult.Error).incomplete)
     }

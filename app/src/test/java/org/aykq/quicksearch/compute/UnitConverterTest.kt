@@ -7,7 +7,7 @@ import org.junit.Test
 
 class UnitConverterTest {
 
-    private fun r(s: String) = UnitConverter.convert(s)
+    private fun r(s: String) = UnitConverter.convert(s, NumberStyle.DECIMAL_COMMA)
 
     @Test
     fun length() {

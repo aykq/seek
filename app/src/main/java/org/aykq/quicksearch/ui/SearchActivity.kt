@@ -165,6 +165,7 @@ class SearchActivity : ComponentActivity() {
         super.onStart()
         hideContentUntilKeyboard()
         viewModel.refreshUsageInBackground()
+        viewModel.refreshNumberStyleInBackground()
         lifecycleScope.launch {
             val enabled = withContext(Dispatchers.IO) { KeepAlive.isEnabled(this@SearchActivity) }
             // Foreground service start throws once we are in the background.

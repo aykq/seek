@@ -17,9 +17,9 @@ class ConversionEdgeTest {
 
     private fun turkishLocale() = Locale.setDefault(Locale.forLanguageTag("tr-TR"))
 
-    private fun unit(input: String) = UnitConverter.convert(input)?.copyText
+    private fun unit(input: String) = UnitConverter.convert(input, NumberStyle.DECIMAL_COMMA)?.copyText
 
-    private fun calc(expression: String) = (Calculator.evaluate(expression) as CalcResult.Success).value
+    private fun calc(expression: String) = (Calculator.evaluate(expression, NumberStyle.DECIMAL_COMMA) as CalcResult.Success).value
 
     @Test
     fun `unary minus works inside parentheses and after an operator`() {
@@ -35,38 +35,38 @@ class ConversionEdgeTest {
     @Test
     fun `malformed expressions are errors`() {
         for (input in listOf("(2+3", "2+3)", "1..2+1", "()", "2,,3", "12.34,5", "1.234.56")) {
-            assertTrue(input, Calculator.evaluate(input) is CalcResult.Error)
+            assertTrue(input, Calculator.evaluate(input, NumberStyle.DECIMAL_COMMA) is CalcResult.Error)
         }
     }
 
     @Test
     fun `every currency symbol maps to its code`() {
-        val codes = listOf("$", "€", "£", "₺").map { CurrencyParser.parse("5$it usd")?.from }
+        val codes = listOf("$", "€", "£", "₺").map { CurrencyParser.parse("5$it usd", NumberStyle.DECIMAL_COMMA)?.from }
         assertEquals(listOf("USD", "EUR", "GBP", "TRY"), codes)
     }
 
     @Test
     fun `currency amount accepts a Turkish decimal comma`() {
-        assertEquals(12.5, CurrencyParser.parse("12,5 usd")!!.amount, 1e-9)
+        assertEquals(12.5, CurrencyParser.parse("12,5 usd", NumberStyle.DECIMAL_COMMA)!!.amount, 1e-9)
     }
 
     @Test
     fun `money uses Turkish separators on every phone`() {
         for (tag in listOf("tr-TR", "en-US", "ar-EG")) {
             Locale.setDefault(Locale.forLanguageTag(tag))
-            assertEquals("51.463,20", Numbers.formatMoney(51463.2))
-            assertEquals("1.234.567,89", Numbers.formatMoney(1234567.89))
-            assertEquals("999,50", Numbers.formatMoney(999.5))
-            assertEquals("0,00", Numbers.formatMoney(0.0))
+            assertEquals("51.463,20", NumberStyle.DECIMAL_COMMA.formatMoney(51463.2))
+            assertEquals("1.234.567,89", NumberStyle.DECIMAL_COMMA.formatMoney(1234567.89))
+            assertEquals("999,50", NumberStyle.DECIMAL_COMMA.formatMoney(999.5))
+            assertEquals("0,00", NumberStyle.DECIMAL_COMMA.formatMoney(0.0))
         }
     }
 
     @Test
     fun `copied money can be typed back`() {
         for (value in listOf(0.5, 999.5, 1000.0, 51463.2, 1234567.89)) {
-            val text = Numbers.formatMoney(value)
+            val text = NumberStyle.DECIMAL_COMMA.formatMoney(value)
             assertEquals(text, value, calc(text), 1e-9)
-            assertEquals(text, value, CurrencyParser.parse("$text TRY usd")!!.amount, 1e-9)
+            assertEquals(text, value, CurrencyParser.parse("$text TRY usd", NumberStyle.DECIMAL_COMMA)!!.amount, 1e-9)
         }
         assertEquals(102926.4, calc("51.463,20*2"), 1e-9)
     }
@@ -74,7 +74,7 @@ class ConversionEdgeTest {
     @Test
     fun `currency codes uppercase correctly on a Turkish phone`() {
         turkishLocale()
-        assertEquals(CurrencyQuery(5.0, "INR", "ILS"), CurrencyParser.parse("5 inr ils"))
+        assertEquals(CurrencyQuery(5.0, "INR", "ILS"), CurrencyParser.parse("5 inr ils", NumberStyle.DECIMAL_COMMA))
     }
 
     @Test
@@ -133,13 +133,13 @@ class ConversionEdgeTest {
 
     @Test
     fun `large non-integer amounts keep their magnitude`() {
-        val result = UnitConverter.convert("10000000000.5 m cm")!!
-        assertEquals("10.000.000.000,5 m", result.sourceText)
+        val result = UnitConverter.convert("10000000000.5 m cm", NumberStyle.DECIMAL_COMMA)!!
+        assertEquals("10000000000,5 m", result.sourceText)
     }
 
     @Test
     fun `amounts in the millions are printed as plain numbers`() {
-        assertEquals("12.345.678,5 m", UnitConverter.convert("12345678.5 m km")!!.sourceText)
+        assertEquals("12345678,5 m", UnitConverter.convert("12345678.5 m km", NumberStyle.DECIMAL_COMMA)!!.sourceText)
     }
 
     @Test
@@ -150,31 +150,31 @@ class ConversionEdgeTest {
 
     @Test
     fun `currency amount accepts thousands separators`() {
-        assertEquals(1234.56, CurrencyParser.parse("1.234,56 usd")?.amount)
-        assertEquals(1234.56, CurrencyParser.parse("1,234.56 usd")?.amount)
+        assertEquals(1234.56, CurrencyParser.parse("1.234,56 usd", NumberStyle.DECIMAL_COMMA)?.amount)
+        assertEquals(1234.56, CurrencyParser.parse("1,234.56 usd", NumberStyle.DECIMAL_COMMA)?.amount)
     }
 
     @Test
     fun `one separator is a decimal mark`() {
-        assertEquals(1.234, CurrencyParser.parse("1,234 usd")!!.amount, 1e-9)
-        assertEquals(1.0, CurrencyParser.parse("1,000 usd")!!.amount, 1e-9)
-        assertEquals("1,5 m", UnitConverter.convert("1,500 m km")!!.sourceText)
+        assertEquals(1.234, CurrencyParser.parse("1,234 usd", NumberStyle.DECIMAL_COMMA)!!.amount, 1e-9)
+        assertEquals(1.0, CurrencyParser.parse("1,000 usd", NumberStyle.DECIMAL_COMMA)!!.amount, 1e-9)
+        assertEquals("1,5 m", UnitConverter.convert("1,500 m km", NumberStyle.DECIMAL_COMMA)!!.sourceText)
     }
 
     @Test
     fun `every result can be typed back`() {
         for (value in listOf(0.125, 1.234, 12.5, 999.0, 1000.0, 1234.567, 250000.0, 1234567.89, -1000.0, -1234.5, 1e14)) {
-            val text = Numbers.format(value, 6)
-            assertEquals(text, value, Numbers.parse(text)!!, 1e-9)
+            val text = NumberStyle.DECIMAL_COMMA.format(value, 6)
+            assertEquals(text, value, NumberStyle.DECIMAL_COMMA.parse(text)!!, 1e-9)
             assertEquals(text, value, calc(text), 1e-9)
         }
-        assertEquals("1.000 m", UnitConverter.convert("1.000 m km")!!.sourceText)
-        assertEquals("-1.000 °C", UnitConverter.convert("-1.000 c f")!!.sourceText)
+        assertEquals("1000 m", UnitConverter.convert("1.000 m km", NumberStyle.DECIMAL_COMMA)!!.sourceText)
+        assertEquals("-1000 °C", UnitConverter.convert("-1.000 c f", NumberStyle.DECIMAL_COMMA)!!.sourceText)
     }
 
     @Test
     fun `a dot before exactly three digits groups thousands in currency`() {
-        fun amount(text: String) = CurrencyParser.parse("$text usd")!!.amount
+        fun amount(text: String) = CurrencyParser.parse("$text usd", NumberStyle.DECIMAL_COMMA)!!.amount
         assertEquals(1000.0, amount("1.000"), 1e-9)
         assertEquals(1500.0, amount("1.500"), 1e-9)
         assertEquals(250000.0, amount("250.000"), 1e-9)
@@ -187,12 +187,12 @@ class ConversionEdgeTest {
 
     @Test
     fun `two separators are read as grouping only when the groups are valid`() {
-        assertEquals(1234567.0, CurrencyParser.parse("1.234.567 usd")?.amount)
-        assertEquals(1234567.5, CurrencyParser.parse("1,234,567.5 usd")?.amount)
-        assertEquals("1.234,56 m", UnitConverter.convert("1.234,56 m km")!!.sourceText)
-        assertEquals("-1.234,5 m", UnitConverter.convert("-1,234.5 m km")!!.sourceText)
+        assertEquals(1234567.0, CurrencyParser.parse("1.234.567 usd", NumberStyle.DECIMAL_COMMA)?.amount)
+        assertEquals(1234567.5, CurrencyParser.parse("1,234,567.5 usd", NumberStyle.DECIMAL_COMMA)?.amount)
+        assertEquals("1234,56 m", UnitConverter.convert("1.234,56 m km", NumberStyle.DECIMAL_COMMA)!!.sourceText)
+        assertEquals("-1234,5 m", UnitConverter.convert("-1,234.5 m km", NumberStyle.DECIMAL_COMMA)!!.sourceText)
         for (input in listOf("12.34,5", "1,23.45", "1.234.56", "1,234.567,8", "0.123.456", "1234.567,8")) {
-            assertNull(input, CurrencyParser.parse("$input usd"))
+            assertNull(input, CurrencyParser.parse("$input usd", NumberStyle.DECIMAL_COMMA))
             assertNull(input, unit("$input m km"))
         }
     }
@@ -213,5 +213,49 @@ class ConversionEdgeTest {
     @Test
     fun `large results keep their magnitude`() {
         assertEquals("10.000.000.000,5 m", unit("1000000000050 cm m"))
+    }
+
+    @Test
+    fun `decimal point style mirrors the decimal comma style`() {
+        val style = NumberStyle.DECIMAL_POINT
+        assertEquals("51,463.20", style.formatMoney(51463.2))
+        assertEquals("1,234,567.89", style.format(1234567.89, 6))
+        assertEquals("6.214e-07 mi", UnitConverter.convert("1 mm mi", style)!!.copyText)
+        assertEquals(1234.0, CurrencyParser.parse("1,234 usd", style)!!.amount, 1e-9)
+        assertEquals(1.234, CurrencyParser.parse("1.234 usd", style)!!.amount, 1e-9)
+        assertEquals(12.5, CurrencyParser.parse("12,5 usd", style)!!.amount, 1e-9)
+        assertEquals(1234.56, CurrencyParser.parse("1.234,56 usd", style)!!.amount, 1e-9)
+    }
+
+    @Test
+    fun `every result can be typed back in both styles`() {
+        for (style in NumberStyle.entries) {
+            for (value in listOf(0.125, 1.234, 12.5, 999.0, 1000.0, 1234.567, 250000.0, 1234567.89, -1000.0, 1e14)) {
+                val text = style.format(value, 6)
+                assertEquals("$style $text", value, style.parse(text)!!, 1e-9)
+                assertEquals("$style $text", value, (Calculator.evaluate(text, style) as CalcResult.Success).value, 1e-9)
+                assertEquals("$style $value", value, style.parse(style.ungrouped(value))!!, 1e-9)
+            }
+        }
+    }
+
+    @Test
+    fun `automatic style follows the phone language and a choice overrides it`() {
+        fun auto(tag: String) = NumberStyle.of("auto", Locale.forLanguageTag(tag))
+        for (tag in listOf("tr-TR", "de-DE", "fr-FR")) assertEquals(tag, NumberStyle.DECIMAL_COMMA, auto(tag))
+        for (tag in listOf("en-US", "en-GB", "ja-JP")) assertEquals(tag, NumberStyle.DECIMAL_POINT, auto(tag))
+        assertEquals(NumberStyle.DECIMAL_POINT, NumberStyle.of(null, Locale.US))
+        assertEquals(NumberStyle.DECIMAL_COMMA, NumberStyle.of("comma", Locale.US))
+        assertEquals(NumberStyle.DECIMAL_POINT, NumberStyle.of("point", Locale.forLanguageTag("tr-TR")))
+    }
+
+    @Test
+    fun `calculator shows how it read the expression`() {
+        fun reading(text: String, style: NumberStyle) = (Calculator.evaluate(text, style) as CalcResult.Success).reading
+        assertEquals("1234 × 2", reading("1.234*2", NumberStyle.DECIMAL_COMMA))
+        assertEquals("1,234 × 2", reading("1,234*2", NumberStyle.DECIMAL_COMMA))
+        assertEquals("1.234 × 2", reading("1.234*2", NumberStyle.DECIMAL_POINT))
+        assertEquals("1234 × 2", reading("1,234*2", NumberStyle.DECIMAL_POINT))
+        assertEquals("-(2 + 3)^2 ÷ -4 - 5 % 3", reading("-(2+3)^2/-4-5%3", NumberStyle.DECIMAL_COMMA))
     }
 }

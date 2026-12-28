@@ -2,6 +2,7 @@ package org.aykq.quicksearch.ui
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.aykq.quicksearch.FakeContext
+import org.aykq.quicksearch.compute.NumberStyle
 import org.aykq.quicksearch.compute.RatesRepository
 import org.aykq.quicksearch.data.apps.AppEntry
 import org.aykq.quicksearch.data.contacts.ContactEntry
@@ -44,6 +45,7 @@ class SearchFlowTest {
         set("apps", emptyList<AppEntry>())
         set("contacts", emptyList<ContactEntry>())
         set("systemLaunches", emptyMap<String, FrecencyData>())
+        set("numberStyle", NumberStyle.DECIMAL_COMMA)
         set("query", "")
         set("expandedSections", mutableSetOf<Section>())
         set("emptyExpanded", emptySet<Section>())
@@ -92,7 +94,7 @@ class SearchFlowTest {
         val item = compute("=0.1+0.2")!!
         assertEquals("0,3", item.displayText)
         assertEquals("0,3", item.copyText)
-        assertEquals("0.1+0.2", item.sourceText)
+        assertEquals("0,1 + 0,2", item.sourceText)
     }
 
     @Test
@@ -194,6 +196,16 @@ class SearchFlowTest {
     }
 
     @Test
+    fun `decimal point style applies to every kind of result`() {
+        cacheRates()
+        set("numberStyle", NumberStyle.DECIMAL_POINT)
+        assertEquals("49,360.00 TRY", result("1,234 usd"))
+        assertEquals("3,785.41 mL", result("1 gal ml"))
+        assertEquals("2.468", result("1.234*2"))
+        assertEquals("1.234 × 2", compute("1.234*2")!!.sourceText)
+    }
+
+    @Test
     fun `negated parentheses follow operator precedence`() {
         assertEquals("-2", result("10/-(2+3)"))
         assertEquals("0,25", result("2^-(1+1)"))
@@ -214,8 +226,8 @@ class SearchFlowTest {
     @Test
     fun `the echoed amount shows how the number was read`() {
         cacheRates()
-        assertEquals("1.234 m", compute("1.234 m cm")!!.sourceText)
-        assertEquals("1.234 USD  ·  2026-01-02", compute("1.234 usd")!!.sourceText)
+        assertEquals("1234 m", compute("1.234 m cm")!!.sourceText)
+        assertEquals("1234 USD  ·  2026-01-02", compute("1.234 usd")!!.sourceText)
     }
 
     @Test

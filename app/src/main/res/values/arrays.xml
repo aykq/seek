@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="number_format_entries">
+        <item>@string/settings_number_format_auto</item>
+        <item translatable="false">1.234,56</item>
+        <item translatable="false">1,234.56</item>
+    </string-array>
+    <string-array name="number_format_values" translatable="false">
+        <item>auto</item>
+        <item>comma</item>
+        <item>point</item>
+    </string-array>
+</resources>

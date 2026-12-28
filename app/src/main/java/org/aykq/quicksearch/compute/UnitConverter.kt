@@ -91,9 +91,9 @@ object UnitConverter {
         unit("gbit", UnitCategory.DATA, 1024.0 * 1024 * 1024 * 0.125, "Gbit")
     }
 
-    fun convert(input: String): Result? {
+    fun convert(input: String, style: NumberStyle): Result? {
         val match = pattern.find(input.trim()) ?: return null
-        val amount = Numbers.parse(match.groupValues[1]) ?: return null
+        val amount = style.parse(match.groupValues[1]) ?: return null
 
         val from = units[unitKey(match.groupValues[2])] ?: return null
         val targetToken = unitKey(match.groupValues[3])
@@ -111,11 +111,11 @@ object UnitConverter {
         }
         if (!value.isFinite()) return null
 
-        val formatted = "${Numbers.format(value, 2)} ${to.symbol}"
+        val formatted = "${style.format(value, 2)} ${to.symbol}"
         return Result(
             displayText = formatted,
             copyText = formatted,
-            sourceText = "${Numbers.format(amount, 6)} ${from.symbol}",
+            sourceText = "${style.ungrouped(amount)} ${from.symbol}",
             category = from.category,
         )
     }

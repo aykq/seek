@@ -44,4 +44,7 @@
     <string name="action_call">Call</string>
     <string name="action_sms">Send message</string>
     <string name="action_whatsapp">WhatsApp</string>
+    <string name="settings_category_calculations">Calculations</string>
+    <string name="settings_number_format">Number format</string>
+    <string name="settings_number_format_auto">Automatic (phone language)</string>
 </resources>

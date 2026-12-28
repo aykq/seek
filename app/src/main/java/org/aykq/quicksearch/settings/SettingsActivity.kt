@@ -19,9 +19,11 @@ import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreferenceCompat
 import org.aykq.quicksearch.R
+import org.aykq.quicksearch.compute.NumberStyle
 import org.aykq.quicksearch.data.usage.UsageStatsSource
 import org.aykq.quicksearch.keepalive.KeepAlive
 import org.aykq.quicksearch.work.UsageWorker
+import java.util.Locale
 
 class SettingsActivity : AppCompatActivity() {
 
@@ -42,9 +44,15 @@ class SettingsActivity : AppCompatActivity() {
 
     companion object {
         private const val KEY_DIRECT_CALL = "direct_call"
+        private const val KEY_NUMBER_FORMAT = "number_format"
 
         fun directCallEnabled(context: Context): Boolean =
             PreferenceManager.getDefaultSharedPreferences(context).getBoolean(KEY_DIRECT_CALL, true)
+
+        fun numberStyle(context: Context): NumberStyle = NumberStyle.of(
+            PreferenceManager.getDefaultSharedPreferences(context).getString(KEY_NUMBER_FORMAT, null),
+            Locale.getDefault(Locale.Category.FORMAT),
+        )
     }
 }
 

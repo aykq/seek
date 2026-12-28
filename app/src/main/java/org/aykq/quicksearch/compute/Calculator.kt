@@ -5,17 +5,17 @@ import kotlin.math.abs
 import kotlin.math.max
 
 sealed class CalcResult {
-    data class Success(val value: Double) : CalcResult()
+    data class Success(val value: Double, val reading: String) : CalcResult()
 
     data class Error(val message: String, val incomplete: Boolean) : CalcResult()
 }
 
 object Calculator {
 
-    fun evaluate(expression: String): CalcResult = try {
-        val tokens = tokenize(expression)
+    fun evaluate(expression: String, style: NumberStyle): CalcResult = try {
+        val tokens = tokenize(expression, style)
         val rpn = toRpn(tokens)
-        CalcResult.Success(evalRpn(rpn))
+        CalcResult.Success(evalRpn(rpn), reading(tokens, style))
     } catch (e: ArithmeticException) {
         CalcResult.Error("Undefined (division by zero)", incomplete = false)
     } catch (e: IllegalArgumentException) {
@@ -30,7 +30,7 @@ object Calculator {
         object RParen : Token()
     }
 
-    private fun tokenize(input: String): List<Token> {
+    private fun tokenize(input: String, style: NumberStyle): List<Token> {
         val tokens = mutableListOf<Token>()
         val s = input.replace(" ", "")
         var i = 0
@@ -40,7 +40,7 @@ object Calculator {
                 isNumberChar(c) -> {
                     val start = i
                     while (i < s.length && isNumberChar(s[i])) i++
-                    tokens += Token.Num(number(s.substring(start, i)))
+                    tokens += Token.Num(number(s.substring(start, i), style))
                 }
                 c == '-' && isUnaryPosition(tokens) -> {
                     i++
@@ -73,8 +73,23 @@ object Calculator {
         return last is Token.Op || last == Token.LParen || last == Token.Negate
     }
 
-    private fun number(text: String): Double =
-        finite(Numbers.parse(text) ?: throw IllegalArgumentException())
+    private fun reading(tokens: List<Token>, style: NumberStyle): String = tokens.joinToString("") { token ->
+        when (token) {
+            is Token.Num -> style.ungrouped(token.value)
+            is Token.Op -> when (token.symbol) {
+                '^' -> "^"
+                '*' -> " × "
+                '/' -> " ÷ "
+                else -> " ${token.symbol} "
+            }
+            Token.Negate -> "-"
+            Token.LParen -> "("
+            Token.RParen -> ")"
+        }
+    }
+
+    private fun number(text: String, style: NumberStyle): Double =
+        finite(style.parse(text) ?: throw IllegalArgumentException())
 
     private fun finite(value: Double): Double =
         if (value.isFinite()) value else throw IllegalArgumentException()
