@@ -102,5 +102,13 @@ jobs:
         "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$SRC"
         APK="seek-${TAG#v}.apk"
         cp "$SRC" "$APK"
+        # checkout replaces an annotated tag with its commit, so fetch the tag object for its message.
+        git fetch --force --no-tags origin "refs/tags/$TAG:refs/tags/$TAG"
+        if [[ "$(git cat-file -t "refs/tags/$TAG")" == "tag" ]]; then
+          git tag -l --format='%(contents)' "$TAG" > notes.md
+        else
+          echo "::warning::$TAG is not annotated, the release has no changelog"
+          echo "Seek ${TAG#v}." > notes.md
+        fi
         gh release delete "$TAG" --yes || true
-        gh release create "$TAG" "$APK" --verify-tag --title "Seek ${TAG#v}" --notes "Seek ${TAG#v}." --latest
+        gh release create "$TAG" "$APK" --verify-tag --title "Seek ${TAG#v}" --notes-file notes.md --latest
