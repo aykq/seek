@@ -41,7 +41,8 @@ Seek, klavyesi açık bir arama kutusuyla açılır. Birkaç harf yazınca uygul
 3. ⋮ → Ayarlar'dan şunları yapabilirsin:
    - uygulamaların daha iyi sıralanması için kullanım erişimi vermek,
    - Seek geç açılıyorsa "Hızlı açılış için arka planda tut"u açmak,
-   - arama tuşu çeviriciyi açmadan hemen arasın diye "Doğrudan ara"yı açmak.
+   - arama tuşu çeviriciyi açmadan hemen arasın diye "Doğrudan ara"yı açmak,
+   - sayı biçimini seçmek: `1.234,56` ya da `1,234.56`. Seçmezsen telefonun diline göre belirlenir.
 
 ## Gizlilik
 

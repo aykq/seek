@@ -41,7 +41,8 @@ Download `seek-*.apk` from **[GitHub Releases](https://github.com/aykq/seek/rele
 3. In ⋮ → Settings you can:
    - allow usage access for better app ordering,
    - turn on "Keep running for faster opening" if Seek opens slowly,
-   - turn on "Call directly" so the call button calls right away instead of opening the dialer.
+   - turn on "Call directly" so the call button calls right away instead of opening the dialer,
+   - pick the number format, `1.234,56` or `1,234.56`. By default it follows the phone language.
 
 ## Privacy
 
